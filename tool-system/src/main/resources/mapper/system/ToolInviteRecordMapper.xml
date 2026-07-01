@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.tool.system.mapper.ToolInviteRecordMapper">
+    
+    <resultMap type="ToolInviteRecord" id="ToolInviteRecordResult">
+        <result property="id"    column="id"    />
+        <result property="inviteUid"    column="invite_uid"    />
+        <result property="newUid"    column="new_uid"    />
+        <result property="createTime"    column="create_time"    />
+    </resultMap>
+
+    <sql id="selectToolInviteRecordVo">
+        select id, invite_uid, new_uid, create_time from tool_invite_record
+    </sql>
+
+    <select id="selectToolInviteRecordList" parameterType="ToolInviteRecord" resultMap="ToolInviteRecordResult">
+        <include refid="selectToolInviteRecordVo"/>
+        <where>  
+            <if test="inviteUid != null "> and invite_uid = #{inviteUid}</if>
+            <if test="newUid != null "> and new_uid = #{newUid}</if>
+        </where>
+    </select>
+    
+    <select id="selectToolInviteRecordById" parameterType="Long" resultMap="ToolInviteRecordResult">
+        <include refid="selectToolInviteRecordVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertToolInviteRecord" parameterType="ToolInviteRecord" useGeneratedKeys="true" keyProperty="id">
+        insert into tool_invite_record
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="inviteUid != null">invite_uid,</if>
+            <if test="newUid != null">new_uid,</if>
+            <if test="createTime != null">create_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="inviteUid != null">#{inviteUid},</if>
+            <if test="newUid != null">#{newUid},</if>
+            <if test="createTime != null">#{createTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateToolInviteRecord" parameterType="ToolInviteRecord">
+        update tool_invite_record
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="inviteUid != null">invite_uid = #{inviteUid},</if>
+            <if test="newUid != null">new_uid = #{newUid},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteToolInviteRecordById" parameterType="Long">
+        delete from tool_invite_record where id = #{id}
+    </delete>
+
+    <delete id="deleteToolInviteRecordByIds" parameterType="String">
+        delete from tool_invite_record where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

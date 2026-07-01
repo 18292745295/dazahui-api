@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.tool.system.mapper.ToolAdvertisementConfigMapper">
+
+    <resultMap type="ToolAdvertisementConfig" id="ToolAdvertisementConfigMapperResult">
+        <result property="id"     column="id"      />
+        <result property="isShow"     column="is_show"      />
+        <result property="bannerId"     column="banner_id"      />
+        <result property="type"     column="type"      />
+    </resultMap>
+
+    <select id="getToolAdvertisementConfigByType" parameterType="Integer" resultMap="ToolAdvertisementConfigMapperResult">
+        select * from tool_advertisement_config where type = #{type}
+    </select>
+
+    <sql id="selectToolAdvertisementConfigVo">
+        select id, is_show, banner_id, type from tool_advertisement_config
+    </sql>
+
+    <select id="selectToolAdvertisementConfigList" parameterType="ToolAdvertisementConfig" resultMap="ToolAdvertisementConfigMapperResult">
+        <include refid="selectToolAdvertisementConfigVo"/>
+        <where>
+            <if test="isShow != null "> and is_show = #{isShow}</if>
+            <if test="bannerId != null  and bannerId != ''"> and banner_id = #{bannerId}</if>
+            <if test="type != null "> and type = #{type}</if>
+        </where>
+    </select>
+
+    <select id="selectToolAdvertisementConfigById" parameterType="Long" resultMap="ToolAdvertisementConfigMapperResult">
+        <include refid="selectToolAdvertisementConfigVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertToolAdvertisementConfig" parameterType="ToolAdvertisementConfig" useGeneratedKeys="true" keyProperty="id">
+        insert into tool_advertisement_config
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="isShow != null">is_show,</if>
+            <if test="bannerId != null">banner_id,</if>
+            <if test="type != null">type,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="isShow != null">#{isShow},</if>
+            <if test="bannerId != null">#{bannerId},</if>
+            <if test="type != null">#{type},</if>
+        </trim>
+    </insert>
+
+    <update id="updateToolAdvertisementConfig" parameterType="ToolAdvertisementConfig">
+        update tool_advertisement_config
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="isShow != null">is_show = #{isShow},</if>
+            <if test="bannerId != null">banner_id = #{bannerId},</if>
+            <if test="type != null">type = #{type},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteToolAdvertisementConfigById" parameterType="Long">
+        delete from tool_advertisement_config where id = #{id}
+    </delete>
+
+    <delete id="deleteToolAdvertisementConfigByIds" parameterType="String">
+        delete from tool_advertisement_config where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+</mapper>

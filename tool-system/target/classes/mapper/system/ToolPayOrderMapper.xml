@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.tool.system.mapper.ToolPayOrderMapper">
+    
+    <resultMap type="ToolPayOrder" id="ToolPayOrderResult">
+        <result property="id"    column="id"    />
+        <result property="orderNo"    column="order_no"    />
+        <result property="transactionId"    column="transaction_id"    />
+        <result property="openid"    column="openid"    />
+        <result property="goodsId"    column="goods_id"    />
+        <result property="totalAmount"    column="total_amount"    />
+        <result property="payStatus"    column="pay_status"    />
+        <result property="payTime"    column="pay_time"    />
+        <result property="refundTime"    column="refund_time"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectToolPayOrderVo">
+        select id, order_no, transaction_id, openid, goods_id, total_amount, pay_status, pay_time, refund_time, create_time, update_time from tool_pay_order
+    </sql>
+
+    <select id="selectToolPayOrderList" parameterType="ToolPayOrder" resultMap="ToolPayOrderResult">
+        <include refid="selectToolPayOrderVo"/>
+        <where>  
+            <if test="orderNo != null  and orderNo != ''"> and order_no = #{orderNo}</if>
+            <if test="transactionId != null  and transactionId != ''"> and transaction_id = #{transactionId}</if>
+            <if test="openid != null  and openid != ''"> and openid = #{openid}</if>
+            <if test="goodsId != null "> and goods_id = #{goodsId}</if>
+            <if test="totalAmount != null "> and total_amount = #{totalAmount}</if>
+            <if test="payStatus != null "> and pay_status = #{payStatus}</if>
+            <if test="payTime != null "> and pay_time = #{payTime}</if>
+            <if test="refundTime != null "> and refund_time = #{refundTime}</if>
+        </where>
+        order by create_time desc
+    </select>
+    
+    <select id="selectToolPayOrderById" parameterType="Long" resultMap="ToolPayOrderResult">
+        <include refid="selectToolPayOrderVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertToolPayOrder" parameterType="ToolPayOrder" useGeneratedKeys="true" keyProperty="id">
+        insert into tool_pay_order
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="orderNo != null and orderNo != ''">order_no,</if>
+            <if test="transactionId != null">transaction_id,</if>
+            <if test="openid != null and openid != ''">openid,</if>
+            <if test="goodsId != null">goods_id,</if>
+            <if test="totalAmount != null">total_amount,</if>
+            <if test="payStatus != null">pay_status,</if>
+            <if test="payTime != null">pay_time,</if>
+            <if test="refundTime != null">refund_time,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="orderNo != null and orderNo != ''">#{orderNo},</if>
+            <if test="transactionId != null">#{transactionId},</if>
+            <if test="openid != null and openid != ''">#{openid},</if>
+            <if test="goodsId != null">#{goodsId},</if>
+            <if test="totalAmount != null">#{totalAmount},</if>
+            <if test="payStatus != null">#{payStatus},</if>
+            <if test="payTime != null">#{payTime},</if>
+            <if test="refundTime != null">#{refundTime},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateToolPayOrder" parameterType="ToolPayOrder">
+        update tool_pay_order
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="orderNo != null and orderNo != ''">order_no = #{orderNo},</if>
+            <if test="transactionId != null">transaction_id = #{transactionId},</if>
+            <if test="openid != null and openid != ''">openid = #{openid},</if>
+            <if test="goodsId != null">goods_id = #{goodsId},</if>
+            <if test="totalAmount != null">total_amount = #{totalAmount},</if>
+            <if test="payStatus != null">pay_status = #{payStatus},</if>
+            <if test="payTime != null">pay_time = #{payTime},</if>
+            <if test="refundTime != null">refund_time = #{refundTime},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteToolPayOrderById" parameterType="Long">
+        delete from tool_pay_order where id = #{id}
+    </delete>
+
+    <delete id="deleteToolPayOrderByIds" parameterType="String">
+        delete from tool_pay_order where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <select id="selectToolPayOrderByOrderNo" resultMap="ToolPayOrderResult" parameterType="string">
+        <include refid="selectToolPayOrderVo"/> where order_no = #{orderNo}
+    </select>
+</mapper>

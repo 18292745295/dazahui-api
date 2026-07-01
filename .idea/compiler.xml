@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="CompilerConfiguration">
+    <annotationProcessing>
+      <profile name="Maven default annotation processors profile" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <module name="tool-framework" />
+        <module name="tool-generator" />
+        <module name="tool-common" />
+        <module name="tool-admin" />
+        <module name="tool-system" />
+        <module name="tool-quartz" />
+      </profile>
+    </annotationProcessing>
+  </component>
+  <component name="JavacSettings">
+    <option name="ADDITIONAL_OPTIONS_OVERRIDE">
+      <module name="dazahui-api" options="-parameters" />
+      <module name="tool-admin" options="-parameters" />
+      <module name="tool-common" options="-parameters" />
+      <module name="tool-framework" options="-parameters" />
+      <module name="tool-generator" options="-parameters" />
+      <module name="tool-quartz" options="-parameters" />
+      <module name="tool-system" options="-parameters" />
+    </option>
+  </component>
+</project>
