@@ -222,12 +222,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 			<if test="openId != null and openId != ''">open_id = #{openId},</if>
 			<if test="unionId != null and unionId != ''">union_id = #{unionId},</if>
 			<if test="sessionKey != null and sessionKey != ''">session_key = #{sessionKey},</if>
-			<if test="vipLevel != null and vipLevel != ''">vip_level = #{vipLevel},</if>
+			<if test="vipLevel != null">vip_level = #{vipLevel},</if>
 			<if test="advancedNum != null and advancedNum != ''">advanced_num = #{advancedNum},</if>
 			<if test="inviteNum != null and inviteNum != ''">invite_num = #{inviteNum},</if>
 			<if test="todayInviteReward != null and todayInviteReward != ''">today_invite_reward = #{todayInviteReward},</if>
-			<if test="vipStart != null and vipStart != ''">vip_start = #{vipStart},</if>
-			<if test="vipEnd != null and vipEnd != ''">vip_end = #{vipEnd},</if>
+			<if test="vipStart != null">vip_start = #{vipStart},</if>
+			<if test="vipEnd != null">vip_end = #{vipEnd},</if>
  			update_time = sysdate()
  		</set>
  		where user_id = #{userId}

@@ -11,6 +11,7 @@ import com.tool.common.core.redis.RedisCache;
 import com.tool.system.domain.ToolInviteRecord;
 import com.tool.system.domain.vo.ConsumeTimeVo;
 import com.tool.system.mapper.*;
+import com.tool.system.utils.VipUtil;
 import jakarta.validation.Validator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -594,12 +595,22 @@ public class SysUserServiceImpl implements ISysUserService
             if (vipLevel != null && vipLevel == 0) {
                 sysUser.setVipLevelName("未开通会员");
             } else if (vipLevel != null && vipLevel == 1) {
-                sysUser.setVipLevelName("单日体验卡");
+                sysUser.setVipLevelName("单日体验会员");
             } else if (vipLevel != null && vipLevel == 2) {
-                sysUser.setVipLevelName("月卡");
+                sysUser.setVipLevelName("月度尊享会员");
             } else if (vipLevel != null && vipLevel == 3) {
-                sysUser.setVipLevelName("年卡");
+                sysUser.setVipLevelName("年度至尊会员");
             }
+
+            //判断会员是否过期
+            boolean vipValid = VipUtil.isVipValid(sysUser);
+            if (!vipValid) {
+                sysUser.setVipLevel(0L);
+                sysUser.setVipStart("");
+                sysUser.setVipEnd("");
+                userMapper.updateUser(sysUser);
+            }
+
             return sysUser;
         }
         return null;
