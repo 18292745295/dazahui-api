@@ -51,12 +51,23 @@
               <a class="link-type" style="cursor:pointer" @click="handleViewData(scope.row)">{{ scope.row.userName }}</a>
             </template>
           </el-table-column>
-          <el-table-column label="用户昵称" align="center" key="nickName" prop="nickName" v-if="columns.nickName.visible" :show-overflow-tooltip="true" />
+<!--          <el-table-column label="用户昵称" align="center" key="nickName" prop="nickName" v-if="columns.nickName.visible" :show-overflow-tooltip="true" />
           <el-table-column label="部门" align="center" key="deptName" prop="dept.deptName" v-if="columns.deptName.visible" :show-overflow-tooltip="true" />
           <el-table-column label="手机号码" align="center" key="phonenumber" prop="phonenumber" v-if="columns.phonenumber.visible" width="120" />
           <el-table-column label="状态" align="center" key="status" v-if="columns.status.visible">
             <template slot-scope="scope">
               <el-switch v-model="scope.row.status" active-value="0" inactive-value="1" @change="handleStatusChange(scope.row)"></el-switch>
+            </template>
+          </el-table-column>-->
+          <el-table-column label="会员类型" align="center" key="vipLevelName" prop="vipLevelName"/>
+          <el-table-column label="会员有效期" align="center">
+            <template #default="scope">
+              <div v-if="scope.row.vipLevel > 0">
+                <div style="color:#409EFF">{{ scope.row.vipStart }}</div>
+                <span>至</span>
+                <div style="color:#F56C6C">{{ scope.row.vipEnd }}</div>
+              </div>
+              <span v-else style="color:#999">普通用户</span>
             </template>
           </el-table-column>
           <el-table-column label="创建时间" align="center" prop="createTime" v-if="columns.createTime.visible" width="160">

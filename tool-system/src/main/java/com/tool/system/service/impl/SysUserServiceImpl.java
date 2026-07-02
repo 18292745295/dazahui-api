@@ -8,6 +8,7 @@ import java.util.stream.Collectors;
 import com.tool.common.core.domain.AjaxResult;
 import com.tool.common.core.domain.model.LoginUser;
 import com.tool.common.core.redis.RedisCache;
+import com.tool.common.enums.VipLevelEnum;
 import com.tool.system.domain.ToolInviteRecord;
 import com.tool.system.domain.vo.ConsumeTimeVo;
 import com.tool.system.mapper.*;
@@ -85,7 +86,12 @@ public class SysUserServiceImpl implements ISysUserService
     @DataScope(deptAlias = "d", userAlias = "u")
     public List<SysUser> selectUserList(SysUser user)
     {
-        return userMapper.selectUserList(user);
+        List<SysUser> sysUsers = userMapper.selectUserList(user);
+        sysUsers.forEach(sysUser -> {
+            Long vipLevel = sysUser.getVipLevel() == null ? 0L : sysUser.getVipLevel();
+            sysUser.setVipLevelName(VipLevelEnum.getDescByLevel(vipLevel.intValue()));
+        });
+        return sysUsers;
     }
 
     /**
@@ -592,15 +598,7 @@ public class SysUserServiceImpl implements ISysUserService
                 return null;
             }
             Long vipLevel = sysUser.getVipLevel() == null ? 0L : sysUser.getVipLevel();
-            if (vipLevel != null && vipLevel == 0) {
-                sysUser.setVipLevelName("未开通会员");
-            } else if (vipLevel != null && vipLevel == 1) {
-                sysUser.setVipLevelName("单日体验会员");
-            } else if (vipLevel != null && vipLevel == 2) {
-                sysUser.setVipLevelName("月度尊享会员");
-            } else if (vipLevel != null && vipLevel == 3) {
-                sysUser.setVipLevelName("年度至尊会员");
-            }
+            sysUser.setVipLevelName(VipLevelEnum.getDescByLevel(vipLevel.intValue()));
 
             //判断会员是否过期
             boolean vipValid = VipUtil.isVipValid(sysUser);
