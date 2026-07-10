@@ -24,7 +24,7 @@ public class IOPaintService {
     private int maxImageSize;
 
     private final OkHttpClient client;
-    private final Semaphore semaphore = new Semaphore(1); // 同时只处理1个请求，防崩溃
+    private final Semaphore semaphore = new Semaphore(5); // 同时只处理1个请求，防崩溃
 
     public IOPaintService() {
         this.client = new OkHttpClient.Builder()
@@ -42,7 +42,7 @@ public class IOPaintService {
      */
     public byte[] inpaint(MultipartFile imageFile, MultipartFile maskFile) throws IOException, InterruptedException {
         // 限流：最多同时处理1个请求，等待5秒超时
-        if (!semaphore.tryAcquire(5, TimeUnit.SECONDS)) {
+        if (!semaphore.tryAcquire(60, TimeUnit.SECONDS)) {
             throw new RuntimeException("服务器繁忙，请稍后再试");
         }
         try {

@@ -94,6 +94,29 @@ public class DouyinController {
     }
 
     @GetMapping("/proxy/video")
+    public void proxyVideo(@RequestParam("url") String url, HttpServletResponse response) throws IOException {
+        // 使用 OkHttp 或 HttpClient 发送请求，携带必要的 header
+        Request request = new Request.Builder()
+                .url(url)
+                .header("Referer", "https://www.douyin.com/")      // 核心！
+                .header("User-Agent", "Mozilla/5.0 (iPhone; CPU iPhone OS 14_0 like Mac OS X)")
+                .header("Accept", "video/mp4")
+                .build();
+
+        try (Response videoResponse = httpClient.newCall(request).execute()) {
+            response.setStatus(videoResponse.code());
+            if (videoResponse.isSuccessful()) {
+                // 复制响应头（Content-Type、Content-Length 等）
+                videoResponse.headers().names().forEach(name -> {
+                    response.setHeader(name, videoResponse.header(name));
+                });
+                // 写入视频流
+                response.getOutputStream().write(videoResponse.body().bytes());
+            }
+        }
+    }
+
+    /*@GetMapping("/proxy/video")
     public void proxyVideo(@RequestParam String url, HttpServletResponse response) throws IOException {
         OkHttpClient client = new OkHttpClient.Builder()
                 .connectTimeout(30, TimeUnit.SECONDS)
@@ -134,7 +157,7 @@ public class DouyinController {
             response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
             response.getWriter().write("代理下载失败");
         }
-    }
+    }*/
 
     @GetMapping("/download")
     public String downloadVideo(String videoUrl) throws Exception {

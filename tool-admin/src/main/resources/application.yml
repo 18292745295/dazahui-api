@@ -162,7 +162,8 @@ wx:
 
 #iopaint免费图片去水印
 iopaint:
-  url: http://62.234.102.211:8080/api/v1/inpaint
+#  url: http://62.234.102.211:8080/api/v1/inpaint
+  url: http://10.2.0.13:8080/api/v1/inpaint
   # 最大图片尺寸（长边限制），防止内存溢出
   max-image-size: 1024
 
