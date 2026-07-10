@@ -150,7 +150,7 @@ public interface SysUserMapper
 
     // 给邀请人增加5次额度
     @Update("UPDATE sys_user \n" +
-            "SET advanced_num = IFNULL(advanced_num, 0) + 5,\n" +
+            "SET advanced_num = IFNULL(advanced_num, 0) + 3,\n" +
             "    invite_num = IFNULL(invite_num, 0) + 1,\n" +
             "    today_invite_reward = IFNULL(today_invite_reward, 0) + 1\n" +
             "WHERE user_id = #{inviteUid}")

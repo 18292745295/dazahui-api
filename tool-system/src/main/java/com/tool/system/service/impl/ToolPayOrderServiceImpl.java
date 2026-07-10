@@ -392,7 +392,7 @@ public class ToolPayOrderServiceImpl implements IToolPayOrderService {
         ToolGoods toolGoods = new ToolGoods();
         toolGoods.setStatus(1L);
         List<ToolGoods> toolGoodsList = goodsMapper.selectToolGoodsList(toolGoods);
-        String advancedText = "邀请1位新用户，得5次额度";
+        String advancedText = "邀请1位新用户，得3次额度";
         String vipPriceText = toolGoodsList.stream().map(obj ->  obj.getPrice() + "元" + obj.getGoodsName().substring(0, 2)).collect(Collectors.joining(" "));
         result.put("advancedText", advancedText);
         result.put("vipPriceText", vipPriceText);
