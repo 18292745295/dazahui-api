@@ -670,7 +670,7 @@ public class SysUserServiceImpl implements ISysUserService
         // 7. 给邀请人 +5次高阶额度
         userMapper.addAdvanceNum(inviteUid);
 
-        return AjaxResult.success("邀请成功，已发放5次高阶工具额度给邀请人");
+        return AjaxResult.success("邀请成功，已发放3次高阶工具额度给邀请人");
     }
 
     @Override

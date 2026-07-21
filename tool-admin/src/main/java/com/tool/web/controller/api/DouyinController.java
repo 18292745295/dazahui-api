@@ -7,6 +7,7 @@ import com.tool.common.utils.SecurityUtils;
 import com.tool.system.domain.ToolUserOperation;
 import com.tool.system.domain.vo.VideoInfo;
 import com.tool.system.mapper.ToolUserOperationMapper;
+import com.tool.system.utils.DouYiDouApiClientUtils;
 import com.tool.system.utils.DouyinParseUtil;
 import jakarta.servlet.http.HttpServletResponse;
 import okhttp3.OkHttpClient;
@@ -26,8 +27,7 @@ import java.net.URI;
 import java.net.URL;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.util.Date;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.TimeUnit;
 
 import org.springframework.web.util.UriComponentsBuilder;
@@ -48,6 +48,15 @@ public class DouyinController {
 
     @Value("${vides-douyin.cookie:}")
     private String douyinCookie;
+
+    @Value("${douyidou.appid}")
+    private String appId;
+
+    @Value("${douyidou.appSecret}")
+    private String appSecret;
+
+    @Value("${douyidou.baseUrl}")
+    private String baseUrl;
 
     @Autowired
     private ToolUserOperationMapper toolUserOperationMapper;
@@ -71,22 +80,79 @@ public class DouyinController {
             return AjaxResult.error("链接不能为空");
         }
         try {
-            //后端单独服务
-            VideoInfo videoInfo = DouyinParseUtil.parse(url.trim(), PARSE_API + "/api/hybrid/video_data");
-//            VideoInfo videoInfo = DouyinParseUtilOld.parse(url.trim());
-//            String parse = FreeDouyinParser.parse(url.trim());
-//            System.out.println("parse = " + parse);
+
+            DouYiDouApiClientUtils douYiDouApiClient = new DouYiDouApiClientUtils(appId, appSecret, baseUrl);
+            Map<String, Object> response = douYiDouApiClient.make(url);
+            if (response == null || !response.get("code").equals(0)) {
+                throw new RuntimeException("解析失败，地址有误");
+            }
 
             LoginUser loginUser = SecurityUtils.getLoginUser();
             ToolUserOperation toolUserOperation = new ToolUserOperation();
             toolUserOperation.setUserId(loginUser.getUserId());
-            toolUserOperation.setInputName(url.trim());
-            toolUserOperation.setOutputName(videoInfo.getVideoUrl());
+            toolUserOperation.setInputName(url);
+            toolUserOperation.setOutputName("");
             toolUserOperation.setCreateTime(new Date());
             toolUserOperation.setType("2");
             toolUserOperationMapper.insertToolUserOperation(toolUserOperation);
 
-            return AjaxResult.success(videoInfo);
+            return AjaxResult.success(response.get("data"));
+            /*if (url.contains("douyin")) {
+                //后端单独服务
+                VideoInfo videoInfo = DouyinParseUtil.parse(url.trim(), PARSE_API + "/api/hybrid/video_data");
+
+                LoginUser loginUser = SecurityUtils.getLoginUser();
+                ToolUserOperation toolUserOperation = new ToolUserOperation();
+                toolUserOperation.setUserId(loginUser.getUserId());
+                toolUserOperation.setInputName(url.trim());
+                toolUserOperation.setOutputName(videoInfo.getVideoUrl());
+                toolUserOperation.setCreateTime(new Date());
+                toolUserOperation.setType("2");
+                toolUserOperationMapper.insertToolUserOperation(toolUserOperation);
+
+                return AjaxResult.success(videoInfo);
+            } else {
+                DouYiDouApiClientUtils douYiDouApiClient = new DouYiDouApiClientUtils(appId, appSecret, baseUrl);
+                Map<String, Object> response = douYiDouApiClient.make(url);
+                if (response == null || !response.get("code").equals(0)) {
+                    throw new RuntimeException("解析失败，地址有误");
+                }
+
+                return AjaxResult.success(response);
+            }*/
+
+            /*Map<String, Object> hashMap = new HashMap<>();
+            List<String> video = new ArrayList<>();
+            video.add("https://aweme.snssdk.com/aweme/v1/play/?video_id=v0300fg10000d98gb37og65p9lmi5g40&line=0&file_id=14bc481284804f319bfe04d59b67ba93&is_play_url=1&source=PackSourceEnum_AWEME_DETAIL&aid=6920");
+            video.add("https://aweme.snssdk.com/aweme/v1/play/?video_id=v0300fg10000d98gb3fog65l5dght1q0&line=0&file_id=30e5e9a1e6e24d23a7795981e844f199&is_play_url=1&source=PackSourceEnum_AWEME_DETAIL&aid=6920");
+            video.clear();
+
+            List<String> images = new ArrayList<>();
+            images.add("https://p3-pc-sign.douyinpic.com/tos-cn-i-0813c001/ocBRADBuIC3K0Ei2dfeBA0xAdLhuIg77A6AAi1~tplv-dy-aweme-images:q75.webp?lk3s=138a59ce&x-expires=1787018400&x-signature=BFCFJIXlhKbTtCdESstaB9Bsq3s%3D&from=327834062&s=PackSourceEnum_AWEME_DETAIL&se=false&sc=image&biz_tag=aweme_images&l=20260719105846D7304FCFA1A7EAC33E52");
+            images.add("https://p3-pc-sign.douyinpic.com/tos-cn-i-0813c001/os1BER7AABi23gAAvBpCfidxLADcuI76eIK0PA~tplv-dy-aweme-images:q75.webp?lk3s=138a59ce&x-expires=1787018400&x-signature=Etd8vz3T6HlFEg3x1%2FmIGZz79f8%3D&from=327834062&s=PackSourceEnum_AWEME_DETAIL&se=false&sc=image&biz_tag=aweme_images&l=20260719105846D7304FCFA1A7EAC33E52");
+
+            List<String> audio = new ArrayList<>();
+            audio.add("https://sf11-cdn-tos.douyinstatic.com/obj/tos-cn-ve-2774/o4bDrgnT8KO541jeLzM2FC7aK6AQoggbAGefnD");
+
+            hashMap.put("video", video);
+            hashMap.put("images", images);
+            hashMap.put("cover", "https://p3-pc-sign.douyinpic.com/tos-cn-p-0015/o8EQFwhBRIWHaXhipPBBvyAviaByAl1YIQE17~noop.jpeg?lk3s=138a59ce&x-expires=1785636000&x-signature=G%2BJLATqIuDukuGSKiSxujl%2B9w3E%3D&from=327834062&s=PackSourceEnum_AWEME_DETAIL&se=false&biz_tag=pcweb_cover&l=20260719105846D7304FCFA1A7EAC33E52");
+            hashMap.put("type", "");
+            hashMap.put("title", "");
+            hashMap.put("text", "#生活碎片");
+            hashMap.put("audio", audio);
+            hashMap.put("platform", 1);
+            hashMap.put("id", "7660910985867918562");
+
+            HashMap<String, String> author = new HashMap<>();
+            author.put("avatar", "https://p3-pc.douyinpic.com/aweme/720x720/aweme-avatar/tos-cn-avt-0015_acb76be2921f55d3d625face90350618.jpeg?from=327834062");
+            author.put("nickname", "0218");
+            author.put("id", "MS4wLjABAAAAldLRInuTCrsvuQMmQWgRagPjCiuolRS144pDEV_K9OOVadFsKKgvDd4Nug2z8W7z");
+            hashMap.put("author", author);
+            hashMap.put("message", "ok");
+
+            return AjaxResult.success(hashMap);*/
+
         } catch (Exception e) {
             e.printStackTrace();
             return AjaxResult.error("解析失败" + e.getMessage());
@@ -115,49 +181,6 @@ public class DouyinController {
             }
         }
     }
-
-    /*@GetMapping("/proxy/video")
-    public void proxyVideo(@RequestParam String url, HttpServletResponse response) throws IOException {
-        OkHttpClient client = new OkHttpClient.Builder()
-                .connectTimeout(30, TimeUnit.SECONDS)
-                .readTimeout(120, TimeUnit.SECONDS)  // 大视频可能需要更长时间
-                .build();
-        Request req = new Request.Builder().url(url).build();
-        try (Response resp = client.newCall(req).execute()) {
-            if (!resp.isSuccessful()) {
-                response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
-                return;
-            }
-            // 保留原始 Content-Type（如 video/mp4）
-            String contentType = resp.header("Content-Type");
-            if (contentType != null) {
-                response.setContentType(contentType);
-            } else {
-                response.setContentType("application/octet-stream");
-            }
-            // 若需要支持断点续传，可传递 Content-Length
-            String contentLength = resp.header("Content-Length");
-            if (contentLength != null) {
-                response.setHeader("Content-Length", contentLength);
-            }
-            // 可选：设置下载文件名（仅作为提示，实际由视频组件决定）
-            // response.setHeader("Content-Disposition", "attachment; filename=video.mp4");
-
-            // 流式转发
-            try (InputStream is = resp.body().byteStream();
-                 OutputStream os = response.getOutputStream()) {
-                byte[] buffer = new byte[8192];
-                int len;
-                while ((len = is.read(buffer)) != -1) {
-                    os.write(buffer, 0, len);
-                }
-                os.flush();
-            }
-        } catch (Exception e) {
-            response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
-            response.getWriter().write("代理下载失败");
-        }
-    }*/
 
     @GetMapping("/download")
     public String downloadVideo(String videoUrl) throws Exception {

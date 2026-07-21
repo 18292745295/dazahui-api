@@ -173,6 +173,12 @@ vides-douyin:
   url: http://10.2.0.13:8082
   cookie: 6803044c5a92f1b89dd37febaa9cda5b
 
+#DouYiDou
+douyidou:
+  appid: 94757861
+  appSecret: 9RFUhxUrufjQoguABjTgEJiSTrkxEbNyq
+  baseUrl: https://gateway.diadi.cn
+
 file:
   upload:
     imgDir: /www/wwwroot/images/inpaint/          # 服务器上存储图片的根目录（确保有读写权限）
