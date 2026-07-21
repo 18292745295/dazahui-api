@@ -72,4 +72,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             #{id}
         </foreach>
     </delete>
+
+    <select id="countUseNumByUserId" parameterType="java.util.Map" resultType="java.lang.Integer">
+        SELECT COUNT(id)
+        FROM tool_user_operation
+        WHERE user_id = #{userId}
+          AND DATE_FORMAT(create_time,'%Y-%m-%d') LIKE CONCAT('%',#{createTime},'%')
+    </select>
+
 </mapper>

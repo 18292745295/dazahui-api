@@ -27,6 +27,7 @@ import java.net.URI;
 import java.net.URL;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 
@@ -40,6 +41,8 @@ import org.springframework.web.util.UriComponentsBuilder;
 @RestController
 @RequestMapping("/api/douyin")
 public class DouyinController {
+
+    private static final SimpleDateFormat yyyyMMdd = new SimpleDateFormat("yyyy-MM-dd");
 
     private static Logger log = LoggerFactory.getLogger(DouyinParseUtil.class);
 
@@ -79,7 +82,20 @@ public class DouyinController {
         if (url == null || url.trim().isEmpty()) {
             return AjaxResult.error("链接不能为空");
         }
+
+        LoginUser loginUser = SecurityUtils.getLoginUser();
+
         try {
+
+            int todayUseNum = 30;
+            Map<String, Object> hashMap = new HashMap<>();
+            hashMap.put("userId", loginUser.getUserId());
+            hashMap.put("createTime", yyyyMMdd.format(new Date()));
+            int countUseNum = toolUserOperationMapper.countUseNumByUserId(hashMap);
+
+            if (countUseNum > todayUseNum) {
+                throw new RuntimeException("今日视频解析次数已达上限" + todayUseNum + "次，请明天再来！");
+            }
 
             DouYiDouApiClientUtils douYiDouApiClient = new DouYiDouApiClientUtils(appId, appSecret, baseUrl);
             Map<String, Object> response = douYiDouApiClient.make(url);
@@ -87,7 +103,6 @@ public class DouyinController {
                 throw new RuntimeException("解析失败，地址有误");
             }
 
-            LoginUser loginUser = SecurityUtils.getLoginUser();
             ToolUserOperation toolUserOperation = new ToolUserOperation();
             toolUserOperation.setUserId(loginUser.getUserId());
             toolUserOperation.setInputName(url);

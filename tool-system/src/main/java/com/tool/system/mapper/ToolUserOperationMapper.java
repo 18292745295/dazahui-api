@@ -1,6 +1,8 @@
 package com.tool.system.mapper;
 
 import java.util.List;
+import java.util.Map;
+
 import com.tool.system.domain.ToolUserOperation;
 
 /**
@@ -58,4 +60,6 @@ public interface ToolUserOperationMapper
      * @return 结果
      */
     public int deleteToolUserOperationByIds(Long[] ids);
+
+    int countUseNumByUserId(Map<String, Object> map);
 }
