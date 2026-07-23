@@ -1,16 +1,13 @@
 package com.tool.web.controller.system;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+
+import com.tool.system.domain.vo.UserUsageVo;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import com.tool.common.annotation.Log;
 import com.tool.common.core.controller.BaseController;
 import com.tool.common.core.domain.AjaxResult;
@@ -99,5 +96,32 @@ public class ToolUserOperationController extends BaseController
     public AjaxResult remove(@PathVariable Long[] ids)
     {
         return toAjax(toolUserOperationService.deleteToolUserOperationByIds(ids));
+    }
+
+    /**
+     * 获取用户使用次数统计列表（分页）
+     * @return 分页结果
+     */
+    @GetMapping("/getList")
+    public AjaxResult getUsageStatList(UserUsageVo userUsageVo) {
+
+        Integer pageNum = userUsageVo.getPageNum() == null ? 1 : userUsageVo.getPageNum();
+        Integer pageSize = userUsageVo.getPageSize() == null ? 10 : userUsageVo.getPageSize();
+
+        int offset = (pageNum - 1) * pageSize;
+
+        Long userId = userUsageVo.getUserId();
+        String startDate = userUsageVo.getStartDate();
+        String endDate = userUsageVo.getEndDate();
+
+        // 查询分页数据（返回 VO）
+        List<ToolUserOperation> rows = toolUserOperationService.selectUserUsageStatList(userId, startDate, endDate, offset, pageSize);
+        Long total = toolUserOperationService.countUserUsageStat(userId, startDate, endDate);
+
+        Map<String, Object> map = new HashMap<>();
+        map.put("rows", rows);
+        map.put("total", total);
+
+        return AjaxResult.success(map);
     }
 }

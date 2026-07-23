@@ -1,110 +1,179 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="用户ID" prop="userId">
-        <el-input
-          v-model="queryParams.userId"
-          placeholder="请输入用户ID"
-          clearable
-          @keyup.enter.native="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item>
-        <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
-        <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
-      </el-form-item>
-    </el-form>
+    <!-- ==================== 用户使用次数统计 ==================== -->
+    <el-card class="stat-card" shadow="never">
+      <div slot="header">
+        <span>用户使用次数统计</span>
+      </div>
 
-    <el-row :gutter="10" class="mb8">
-      <el-col :span="1.5">
-        <el-button
-          type="primary"
-          plain
-          icon="el-icon-plus"
-          size="mini"
-          @click="handleAdd"
-          v-hasPermi="['system:operation:add']"
-        >新增</el-button>
-      </el-col>
-      <el-col :span="1.5">
-        <el-button
-          type="success"
-          plain
-          icon="el-icon-edit"
-          size="mini"
-          :disabled="single"
-          @click="handleUpdate"
-          v-hasPermi="['system:operation:edit']"
-        >修改</el-button>
-      </el-col>
-      <el-col :span="1.5">
-        <el-button
-          type="danger"
-          plain
-          icon="el-icon-delete"
-          size="mini"
-          :disabled="multiple"
-          @click="handleDelete"
-          v-hasPermi="['system:operation:remove']"
-        >删除</el-button>
-      </el-col>
-      <el-col :span="1.5">
-        <el-button
-          type="warning"
-          plain
-          icon="el-icon-download"
-          size="mini"
-          @click="handleExport"
-          v-hasPermi="['system:operation:export']"
-        >导出</el-button>
-      </el-col>
-      <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
-    </el-row>
+      <!-- 统计查询条件 -->
+      <el-form :model="statQuery" ref="statQueryForm" size="small" :inline="true" label-width="80px">
+        <el-form-item label="用户ID" prop="userId">
+          <el-input
+              v-model="statQuery.userId"
+              placeholder="请输入用户ID"
+              clearable
+              @keyup.enter.native="handleStatQuery"
+          />
+        </el-form-item>
+        <el-form-item label="开始时间" prop="startDate">
+          <el-date-picker
+              v-model="statQuery.startDate"
+              type="date"
+              value-format="yyyy-MM-dd"
+              placeholder="选择开始日期"
+              style="width: 150px"
+          />
+        </el-form-item>
+        <el-form-item label="结束时间" prop="endDate">
+          <el-date-picker
+              v-model="statQuery.endDate"
+              type="date"
+              value-format="yyyy-MM-dd"
+              placeholder="选择结束日期"
+              style="width: 150px"
+          />
+        </el-form-item>
+        <el-form-item>
+          <el-button type="primary" icon="el-icon-search" size="mini" @click="handleStatQuery">统计</el-button>
+          <el-button icon="el-icon-refresh" size="mini" @click="resetStatQuery">重置</el-button>
+        </el-form-item>
+      </el-form>
 
-    <el-table v-loading="loading" :data="operationList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="id" align="center" prop="id" />
-      <el-table-column label="用户昵称" align="center" prop="userName" />
-      <el-table-column label="输入文件名" align="center" prop="inputName" />
-<!--      <el-table-column label="输出文件名" align="center" prop="outputName" />-->
+      <!-- 统计表格 -->
+      <el-table v-loading="statLoading" :data="statList" border stripe>
+        <el-table-column type="index" label="序号" width="60" align="center" />
+        <el-table-column prop="userId" label="用户ID" align="center" width="100" />
+        <el-table-column prop="userName" label="用户昵称" align="center" />
+        <el-table-column prop="typeName" label="文件类型" align="center" width="120" />
+        <el-table-column prop="num" label="使用次数" align="center" sortable>
+          <template slot-scope="scope">
+            <el-tag type="primary">{{ scope.row.num }}</el-tag>
+          </template>
+        </el-table-column>
+      </el-table>
 
-      <el-table-column
-        label="输出文件名"
-        align="center"
-        prop="outputName"
-        show-overflow-tooltip
+      <!-- 统计分页 -->
+      <pagination
+          v-show="statTotal > 0"
+          :total="statTotal"
+          :page.sync="statQuery.pageNum"
+          :limit.sync="statQuery.pageSize"
+          @pagination="getStatList"
       />
+    </el-card>
 
-      <el-table-column label="文件类型" align="center" prop="typeName" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
-        <template slot-scope="scope">
-          <el-button
-            size="mini"
+    <!-- ==================== 操作日志列表（原样保留） ==================== -->
+    <el-card class="log-card" shadow="never">
+      <div slot="header">
+        <span>操作日志列表</span>
+        <el-button
+            style="float: right; padding: 3px 0"
             type="text"
-            icon="el-icon-edit"
-            @click="handleUpdate(scope.row)"
-            v-hasPermi="['system:operation:edit']"
+            icon="el-icon-download"
+            @click="handleExport"
+            v-hasPermi="['system:operation:export']"
+        >导出</el-button>
+      </div>
+
+      <!-- 日志查询条件（原） -->
+      <el-form :model="logQuery" ref="logQueryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
+        <el-form-item label="用户ID" prop="userId">
+          <el-input
+              v-model="logQuery.userId"
+              placeholder="请输入用户ID"
+              clearable
+              @keyup.enter.native="handleLogQuery"
+          />
+        </el-form-item>
+        <el-form-item>
+          <el-button type="primary" icon="el-icon-search" size="mini" @click="handleLogQuery">搜索</el-button>
+          <el-button icon="el-icon-refresh" size="mini" @click="resetLogQuery">重置</el-button>
+        </el-form-item>
+        <right-toolbar :showSearch.sync="showSearch" @queryTable="getLogList" />
+      </el-form>
+
+      <!-- 操作按钮 -->
+      <el-row :gutter="10" class="mb8">
+        <el-col :span="1.5">
+          <el-button
+              type="primary"
+              plain
+              icon="el-icon-plus"
+              size="mini"
+              @click="handleAdd"
+              v-hasPermi="['system:operation:add']"
+          >新增</el-button>
+        </el-col>
+        <el-col :span="1.5">
+          <el-button
+              type="success"
+              plain
+              icon="el-icon-edit"
+              size="mini"
+              :disabled="single"
+              @click="handleUpdate"
+              v-hasPermi="['system:operation:edit']"
           >修改</el-button>
+        </el-col>
+        <el-col :span="1.5">
           <el-button
-            size="mini"
-            type="text"
-            icon="el-icon-delete"
-            @click="handleDelete(scope.row)"
-            v-hasPermi="['system:operation:remove']"
+              type="danger"
+              plain
+              icon="el-icon-delete"
+              size="mini"
+              :disabled="multiple"
+              @click="handleDelete"
+              v-hasPermi="['system:operation:remove']"
           >删除</el-button>
-        </template>
-      </el-table-column>
-    </el-table>
+        </el-col>
+      </el-row>
 
-    <pagination
-      v-show="total>0"
-      :total="total"
-      :page.sync="queryParams.pageNum"
-      :limit.sync="queryParams.pageSize"
-      @pagination="getList"
-    />
+      <!-- 日志表格（原） -->
+      <el-table v-loading="logLoading" :data="logList" @selection-change="handleSelectionChange">
+        <el-table-column type="selection" width="55" align="center" />
+        <el-table-column label="id" align="center" prop="id" />
+        <el-table-column label="用户昵称" align="center" prop="userName" />
+        <el-table-column label="输入文件名" align="center" prop="inputName" />
+        <el-table-column
+            label="输出文件名"
+            align="center"
+            prop="outputName"
+            show-overflow-tooltip
+        />
+        <el-table-column label="文件类型" align="center" prop="typeName" />
+        <el-table-column label="创建时间" align="center" prop="createTime" />
+        <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+          <template slot-scope="scope">
+            <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-edit"
+                @click="handleUpdate(scope.row)"
+                v-hasPermi="['system:operation:edit']"
+            >修改</el-button>
+            <el-button
+                size="mini"
+                type="text"
+                icon="el-icon-delete"
+                @click="handleDelete(scope.row)"
+                v-hasPermi="['system:operation:remove']"
+            >删除</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
 
-    <!-- 添加或修改【请填写功能名称】对话框 -->
+      <!-- 日志分页 -->
+      <pagination
+          v-show="logTotal > 0"
+          :total="logTotal"
+          :page.sync="logQuery.pageNum"
+          :limit.sync="logQuery.pageSize"
+          @pagination="getLogList"
+      />
+    </el-card>
+
+    <!-- ==================== 新增/修改对话框（原） ==================== -->
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row>
@@ -134,32 +203,38 @@
 </template>
 
 <script>
-import { listOperation, getOperation, delOperation, addOperation, updateOperation } from "@/api/system/operation"
+// 日志相关 API
+import {
+  listOperation,
+  getOperation,
+  delOperation,
+  addOperation,
+  updateOperation
+} from '@/api/system/operation'
+// 统计相关 API（需在 operation.js 中添加 listUserUsageStat）
+import { listUserUsageStat } from '@/api/system/operation'
 
 export default {
-  name: "Operation",
+  name: 'UsageStat',
   data() {
     return {
-      // 遮罩层
-      loading: true,
-      // 选中数组
-      ids: [],
-      // 非单个禁用
-      single: true,
-      // 非多个禁用
-      multiple: true,
-      // 显示搜索条件
-      showSearch: true,
-      // 总条数
-      total: 0,
-      // 【请填写功能名称】表格数据
-      operationList: [],
-      // 弹出层标题
-      title: "",
-      // 是否显示弹出层
-      open: false,
-      // 查询参数
-      queryParams: {
+      // ===== 统计列表相关 =====
+      statLoading: false,
+      statList: [],
+      statTotal: 0,
+      statQuery: {
+        pageNum: 1,
+        pageSize: 10,
+        userId: null,
+        startDate: null,
+        endDate: null
+      },
+
+      // ===== 日志列表相关（原） =====
+      logLoading: true,
+      logList: [],
+      logTotal: 0,
+      logQuery: {
         pageNum: 1,
         pageSize: 10,
         userId: null,
@@ -167,32 +242,76 @@ export default {
         outputName: null,
         type: null
       },
-      // 表单参数
+      ids: [],
+      single: true,
+      multiple: true,
+      showSearch: true,
+
+      // 弹出层相关
+      title: '',
+      open: false,
       form: {},
-      // 表单校验
-      rules: {
-      }
+      rules: {}
     }
   },
   created() {
-    this.getList()
+    this.getStatList()
+    this.getLogList()
   },
   methods: {
-    /** 查询【请填写功能名称】列表 */
-    getList() {
-      this.loading = true
-      listOperation(this.queryParams).then(response => {
-        this.operationList = response.rows
-        this.total = response.total
-        this.loading = false
+    // ===== 统计列表方法 =====
+    getStatList() {
+      this.statLoading = true
+      listUserUsageStat(this.statQuery)
+          .then(response => {
+            // 若依返回结构：{ code, msg, data: { rows, total } }
+            this.statList = response.data.rows || []
+            this.statTotal = response.data.total || 0
+            this.statLoading = false
+          })
+          .catch(() => {
+            this.statLoading = false
+          })
+    },
+    handleStatQuery() {
+      this.statQuery.pageNum = 1
+      this.getStatList()
+    },
+    resetStatQuery() {
+      this.statQuery.userId = null
+      this.statQuery.startDate = null
+      this.statQuery.endDate = null
+      this.handleStatQuery()
+    },
+
+    // ===== 日志列表方法（原） =====
+    getLogList() {
+      this.logLoading = true
+      listOperation(this.logQuery).then(response => {
+        this.logList = response.rows || []
+        this.logTotal = response.total || 0
+        this.logLoading = false
       })
     },
-    // 取消按钮
+    handleLogQuery() {
+      this.logQuery.pageNum = 1
+      this.getLogList()
+    },
+    resetLogQuery() {
+      this.resetForm('logQueryForm')
+      this.handleLogQuery()
+    },
+    handleSelectionChange(selection) {
+      this.ids = selection.map(item => item.id)
+      this.single = selection.length !== 1
+      this.multiple = !selection.length
+    },
+
+    // ===== 新增/修改/删除（原） =====
     cancel() {
       this.open = false
       this.reset()
     },
-    // 表单重置
     reset() {
       this.form = {
         id: null,
@@ -202,76 +321,72 @@ export default {
         createTime: null,
         type: null
       }
-      this.resetForm("form")
+      this.resetForm('form')
     },
-    /** 搜索按钮操作 */
-    handleQuery() {
-      this.queryParams.pageNum = 1
-      this.getList()
-    },
-    /** 重置按钮操作 */
-    resetQuery() {
-      this.resetForm("queryForm")
-      this.handleQuery()
-    },
-    // 多选框选中数据
-    handleSelectionChange(selection) {
-      this.ids = selection.map(item => item.id)
-      this.single = selection.length !== 1
-      this.multiple = !selection.length
-    },
-    /** 新增按钮操作 */
     handleAdd() {
       this.reset()
       this.open = true
-      this.title = "添加【请填写功能名称】"
+      this.title = '添加操作记录'
     },
-    /** 修改按钮操作 */
     handleUpdate(row) {
       this.reset()
       const id = row.id || this.ids
       getOperation(id).then(response => {
         this.form = response.data
         this.open = true
-        this.title = "修改【请填写功能名称】"
+        this.title = '修改操作记录'
       })
     },
-    /** 提交按钮 */
     submitForm() {
-      this.$refs["form"].validate(valid => {
+      this.$refs['form'].validate(valid => {
         if (valid) {
           if (this.form.id != null) {
-            updateOperation(this.form).then(response => {
-              this.$modal.msgSuccess("修改成功")
+            updateOperation(this.form).then(() => {
+              this.$modal.msgSuccess('修改成功')
               this.open = false
-              this.getList()
+              this.getLogList()
             })
           } else {
-            addOperation(this.form).then(response => {
-              this.$modal.msgSuccess("新增成功")
+            addOperation(this.form).then(() => {
+              this.$modal.msgSuccess('新增成功')
               this.open = false
-              this.getList()
+              this.getLogList()
             })
           }
         }
       })
     },
-    /** 删除按钮操作 */
     handleDelete(row) {
       const ids = row.id || this.ids
-      this.$modal.confirm('是否确认删除【请填写功能名称】编号为"' + ids + '"的数据项？').then(function() {
-        return delOperation(ids)
-      }).then(() => {
-        this.getList()
-        this.$modal.msgSuccess("删除成功")
-      }).catch(() => {})
+      this.$modal
+          .confirm('是否确认删除编号为"' + ids + '"的数据项？')
+          .then(() => {
+            return delOperation(ids)
+          })
+          .then(() => {
+            this.getLogList()
+            this.$modal.msgSuccess('删除成功')
+          })
+          .catch(() => {})
     },
-    /** 导出按钮操作 */
     handleExport() {
-      this.download('system/operation/export', {
-        ...this.queryParams
-      }, `operation_${new Date().getTime()}.xlsx`)
+      this.download(
+          'system/operation/export',
+          { ...this.logQuery },
+          `operation_${new Date().getTime()}.xlsx`
+      )
     }
   }
 }
 </script>
+
+<style scoped>
+.stat-card,
+.log-card {
+  margin-bottom: 20px;
+  border-radius: 8px;
+}
+.mb8 {
+  margin-bottom: 8px;
+}
+</style>

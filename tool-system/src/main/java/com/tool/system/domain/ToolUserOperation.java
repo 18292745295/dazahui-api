@@ -41,6 +41,17 @@ public class ToolUserOperation extends BaseEntity
     @Transient
     private String typeName;
 
+    @Transient
+    private Integer num;
+
+    public Integer getNum() {
+        return num;
+    }
+
+    public void setNum(Integer num) {
+        this.num = num;
+    }
+
     public String getUserName() {
         return userName;
     }

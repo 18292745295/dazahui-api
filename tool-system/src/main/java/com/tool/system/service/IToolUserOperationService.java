@@ -58,4 +58,8 @@ public interface IToolUserOperationService
      * @return 结果
      */
     public int deleteToolUserOperationById(Long id);
+
+    List<ToolUserOperation> selectUserUsageStatList(Long userId, String startDate, String endDate, int offset, Integer pageSize);
+
+    Long countUserUsageStat(Long userId, String startDate, String endDate);
 }

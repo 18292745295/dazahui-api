@@ -62,4 +62,8 @@ public interface ToolUserOperationMapper
     public int deleteToolUserOperationByIds(Long[] ids);
 
     int countUseNumByUserId(Map<String, Object> map);
+
+    List<ToolUserOperation> selectUserUsageStatList(Long userId, String startDate, String endDate, int offset, int limit);
+
+    Long countUserUsageStat(Long userId, String startDate, String endDate);
 }

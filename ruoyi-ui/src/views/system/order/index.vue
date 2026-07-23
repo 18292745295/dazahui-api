@@ -109,6 +109,7 @@
       <el-table-column label="openid" align="center" prop="openid" />
       <el-table-column label="购买套餐" align="center" prop="goodsName" />
       <el-table-column label="支付金额(元)" align="center" prop="totalAmount" />
+      <el-table-column label="创建时间" align="center" prop="createTime" />
       <el-table-column label="订单状态" align="center" prop="payStatusName" />
       <el-table-column label="支付完成时间" align="center" prop="payTime" width="180">
         <template slot-scope="scope">

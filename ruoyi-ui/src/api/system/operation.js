@@ -42,3 +42,26 @@ export function delOperation(id) {
     method: 'delete'
   })
 }
+
+/**
+ * 查询用户使用次数统计列表（分页）
+ * @param {Object} params - 查询参数
+ * @param {number} params.userId - 用户ID（可选）
+ * @param {string} params.startDate - 开始日期 yyyy-MM-dd（可选）
+ * @param {string} params.endDate - 结束日期 yyyy-MM-dd（可选）
+ * @param {number} params.pageNum - 页码
+ * @param {number} params.pageSize - 每页条数
+ */
+export function listUserUsageStat(params) {
+  return request({
+    url: '/system/operation/getList',
+    method: 'get',
+    params: params
+  })
+
+  // return request({
+  //   url: '/system/operation/list',
+  //   method: 'get',
+  //   params: params
+  // })
+}

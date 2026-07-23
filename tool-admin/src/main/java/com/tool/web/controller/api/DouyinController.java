@@ -94,7 +94,7 @@ public class DouyinController {
             int countUseNum = toolUserOperationMapper.countUseNumByUserId(hashMap);
 
             if (countUseNum > todayUseNum) {
-                throw new RuntimeException("今日视频解析次数已达上限" + todayUseNum + "次，请明天再来！");
+                throw new RuntimeException("今日视频解析次数已达上限，请明天再来！");
             }
 
             DouYiDouApiClientUtils douYiDouApiClient = new DouYiDouApiClientUtils(appId, appSecret, baseUrl);

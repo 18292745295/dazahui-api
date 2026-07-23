@@ -75,6 +75,7 @@
       <el-table-column label="意见内容" align="center" prop="content" />
       <el-table-column label="联系方式" align="center" prop="tel" />
       <el-table-column label="用户ID" align="center" prop="userId" />
+      <el-table-column label="创建时间" align="center" prop="createTime" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button

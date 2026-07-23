@@ -52,7 +52,7 @@ public class ToolUserOperationServiceImpl implements IToolUserOperationService
         List<ToolUserOperation> toolUserOperations = toolUserOperationMapper.selectToolUserOperationList(toolUserOperation);
         toolUserOperations.stream().peek( tool -> {
             SysUser sysUser = sysUserMapper.selectUserById(tool.getUserId());
-            tool.setUserName(sysUser.getUserName());
+            tool.setUserName(sysUser == null ? null : sysUser.getUserName());
             String type = tool.getType();
             String typeName = "";
             if (StringUtils.equals(type, "1")) {
@@ -113,5 +113,16 @@ public class ToolUserOperationServiceImpl implements IToolUserOperationService
     public int deleteToolUserOperationById(Long id)
     {
         return toolUserOperationMapper.deleteToolUserOperationById(id);
+    }
+
+
+    @Override
+    public List<ToolUserOperation> selectUserUsageStatList(Long userId, String startDate, String endDate, int offset, Integer pageSize){
+        return toolUserOperationMapper.selectUserUsageStatList(userId, startDate, endDate, offset, pageSize);
+    }
+
+    @Override
+    public Long countUserUsageStat(Long userId, String startDate, String endDate) {
+        return toolUserOperationMapper.countUserUsageStat(userId, startDate, endDate);
     }
 }

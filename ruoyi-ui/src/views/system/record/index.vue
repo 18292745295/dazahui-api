@@ -74,6 +74,7 @@
       <el-table-column label="ID" align="center" prop="id" />
       <el-table-column label="邀请人ID" align="center" prop="inviteUid" />
       <el-table-column label="被邀请新用户ID" align="center" prop="newUid" />
+      <el-table-column label="创建时间" align="center" prop="createTime" />
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template slot-scope="scope">
           <el-button

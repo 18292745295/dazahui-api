@@ -80,4 +80,58 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
           AND DATE_FORMAT(create_time,'%Y-%m-%d') LIKE CONCAT('%',#{createTime},'%')
     </select>
 
+    <!-- 分页查询用户使用次数统计 -->
+    <select id="selectUserUsageStatList" resultType="ToolUserOperation">
+        SELECT
+        u.user_id AS userId,
+        u.nick_name AS userName,
+        CASE
+        WHEN o.type = '1' THEN '图片水印'
+        WHEN o.type = '2' THEN '视频水印'
+        ELSE '未知'
+        END AS typeName,
+        COUNT(o.id) AS num
+        FROM
+        tool_user_operation o
+        LEFT JOIN
+        sys_user u ON o.user_id = u.user_id
+        WHERE
+        1 = 1
+        <if test="userId != null and userId != ''">
+            AND o.user_id = #{userId}
+        </if>
+        <if test="startDate != null and startDate != ''">
+            AND o.create_time &gt;= #{startDate}
+        </if>
+        <if test="endDate != null and endDate != ''">
+            AND o.create_time &lt; DATE_ADD(#{endDate}, INTERVAL 1 DAY)
+        </if>
+        GROUP BY
+        u.user_id,
+        u.nick_name,
+        o.type
+        ORDER BY
+        num DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <!-- 统计总记录数（按 user_id + type 分组去重） -->
+    <select id="countUserUsageStat" resultType="java.lang.Long">
+        SELECT
+        COUNT(DISTINCT o.user_id, o.type)
+        FROM
+        tool_user_operation o
+        WHERE
+        1 = 1
+        <if test="userId != null and userId != ''">
+            AND o.user_id = #{userId}
+        </if>
+        <if test="startDate != null and startDate != ''">
+            AND o.create_time &gt;= #{startDate}
+        </if>
+        <if test="endDate != null and endDate != ''">
+            AND o.create_time &lt; DATE_ADD(#{endDate}, INTERVAL 1 DAY)
+        </if>
+    </select>
+
 </mapper>
